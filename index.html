@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grades - McMaster University</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+  body { background: #fff; }
+
+  /* TOP BAR */
+  .top-bar { background: #7a0032; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .top-bar-title { color: #fff; font-size: clamp(16px, 4vw, 22px); font-weight: bold; }
+  .mcmaster-logo { display: flex; align-items: center; gap: 8px; }
+  .logo-text { color: #fff; font-size: 13px; line-height: 1.2; }
+  .logo-text strong { font-size: 15px; display: block; }
+  .shield { width: 32px; height: 40px; background: #ffd700; border-radius: 2px 2px 50% 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+
+  /* NAV */
+  .nav-area { padding: 10px 16px; border-bottom: 1px solid #ccc; }
+  .student-name { font-size: clamp(13px, 3.5vw, 15px); font-weight: bold; color: #000; }
+
+  /* CONTENT */
+  .content { padding: clamp(12px, 4vw, 20px); }
+  .section-title { color: #00008b; font-size: clamp(15px, 4vw, 18px); font-weight: normal; text-decoration: underline; margin-bottom: 16px; }
+  .divider { border: none; border-top: 1px solid #ccc; margin: 16px 0; }
+
+  /* TERM SELECT */
+  .term-select-box { border: 1px solid #ccc; padding: clamp(12px, 4vw, 20px); max-width: 600px; width: 100%; }
+  .select-prompt { color: #cc6600; font-weight: bold; font-size: clamp(12px, 3.5vw, 14px); margin-bottom: 12px; }
+  .term-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .term-table { width: 100%; border-collapse: collapse; font-size: clamp(11px, 3vw, 13px); min-width: 320px; }
+  .term-table th { background: #dce6f0; border: 1px solid #aaa; padding: 6px 8px; text-align: left; color: #000; white-space: nowrap; }
+  .term-table td { border: 1px solid #aaa; padding: 6px 8px; color: #000; }
+  .term-table tr:nth-child(even) { background: #f5f5f5; }
+  .term-table input[type=radio] { margin-right: 6px; }
+  .continue-btn { margin-top: 16px; background: #f5deb3; border: 1px solid #ccc; padding: 8px 30px; font-size: clamp(12px, 3.5vw, 13px); cursor: pointer; display: block; margin-left: auto; margin-right: auto; touch-action: manipulation; }
+  .go-to-top { color: #00008b; font-size: 13px; text-decoration: underline; cursor: pointer; margin-top: 20px; display: inline-flex; align-items: center; gap: 4px; }
+
+  /* GRADES VIEWS */
+  .grades-view { display: none; }
+  .grades-view.active { display: block; }
+  .term-select-view { display: block; }
+  .term-select-view.hidden { display: none; }
+
+  .term-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+  .term-label { font-weight: bold; font-size: clamp(12px, 3.5vw, 14px); flex: 1; }
+  .change-term-btn { background: #f5deb3; border: 1px solid #ccc; padding: 6px 16px; font-size: clamp(12px, 3vw, 13px); cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+
+  .grades-section { border: 1px solid #ccc; margin-bottom: 20px; }
+  .grades-section-header { background: #dce6f0; padding: 8px 12px; display: flex; align-items: center; gap: 8px; }
+  .grades-section-header span { color: #cc6600; font-weight: bold; font-size: clamp(12px, 3.5vw, 14px); }
+  .grades-inner { padding: clamp(8px, 3vw, 12px); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .official-grades-tab { border: 1px solid #ccc; padding: 4px 12px; font-size: 12px; background: #f0f0f0; display: inline-block; margin-bottom: 10px; }
+
+  /* GRADES TABLE — scrollable on mobile */
+  .grades-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .grades-table { width: 100%; border-collapse: collapse; font-size: clamp(11px, 2.8vw, 13px); min-width: 480px; }
+  .grades-table th { background: #dce6f0; border: 1px solid #aaa; padding: 6px 8px; text-align: left; font-weight: bold; color: #000; white-space: nowrap; }
+  .grades-table td { border: 1px solid #aaa; padding: 6px 8px; color: #000; }
+  .grades-table td:first-child { color: #00008b; text-decoration: underline; cursor: pointer; white-space: nowrap; }
+  .grades-table td:last-child { text-align: right; white-space: nowrap; }
+  .grades-table tr:nth-child(even) { background: #f5f5f5; }
+
+  .printer-link { text-align: right; margin-top: 12px; font-size: 13px; }
+  .printer-link a { color: #00008b; text-decoration: underline; cursor: pointer; }
+  .gpa-line { margin-top: 14px; font-size: clamp(12px, 3.5vw, 13px); color: #000; }
+
+  /* LOGIN PAGE */
+  #loginPage { display: flex; flex-direction: column; min-height: 100vh; }
+  #mainApp { display: none; }
+  .login-body { flex: 1; display: flex; justify-content: center; align-items: center; background: #f4f4f4; padding: 30px 16px; }
+  .login-box { background: #fff; border: 1px solid #ccc; padding: clamp(20px, 6vw, 30px) clamp(16px, 6vw, 36px); width: 100%; max-width: 380px; }
+  .login-box h2 { font-size: clamp(14px, 4vw, 16px); font-weight: bold; color: #7a0032; margin-bottom: 20px; text-align: center; }
+  .login-box label { display: block; font-size: clamp(12px, 3.5vw, 13px); margin-bottom: 4px; color: #333; }
+  .login-box input[type=text], .login-box input[type=password] { width: 100%; border: 1px solid #aaa; padding: 9px 10px; font-size: clamp(13px, 3.5vw, 14px); margin-bottom: 16px; border-radius: 0; -webkit-appearance: none; }
+  .login-box input[type=text]:focus, .login-box input[type=password]:focus { outline: 2px solid #7a0032; }
+  .login-submit { width: 100%; background: #7a0032; color: #fff; border: none; padding: 11px; font-size: clamp(13px, 4vw, 14px); cursor: pointer; font-weight: bold; touch-action: manipulation; }
+  .login-submit:hover { background: #5a0024; }
+  .login-error { color: red; font-size: 12px; margin-bottom: 12px; display: none; }
+  .login-footer { background: #7a0032; color: #fff; text-align: center; font-size: 12px; padding: 10px; }
+
+  /* MOBILE TWEAKS */
+  @media (max-width: 480px) {
+    .term-header { flex-direction: column; align-items: flex-start; }
+    .change-term-btn { width: 100%; text-align: center; }
+    .continue-btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="top-bar">
+    <div class="mcmaster-logo">
+      <div class="shield">🛡️</div>
+      <div class="logo-text"><strong>McMaster</strong>University</div>
+    </div>
+    <div class="top-bar-title">Grades</div>
+  </div>
+  <div class="login-body">
+    <div class="login-box">
+      <h2>Sign in with your MacID</h2>
+      <label for="username">MacID (Username)</label>
+      <input type="text" id="username" autocomplete="username">
+      <label for="password">Password</label>
+      <input type="password" id="password" autocomplete="current-password">
+      <div class="login-error" id="loginError">Incorrect MacID or password. Please try again.</div>
+      <button class="login-submit" onclick="handleLogin()">Sign In</button>
+    </div>
+  </div>
+  <div class="login-footer">McMaster University &mdash; Student Portal</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp">
+
+  <div class="top-bar">
+    <div class="mcmaster-logo">
+      <div class="shield">🛡️</div>
+      <div class="logo-text"><strong>McMaster</strong>University</div>
+    </div>
+    <div class="top-bar-title">Grades</div>
+  </div>
+
+  <div class="nav-area">
+    <div class="student-name">Sruthi Rajnikhanth</div>
+  </div>
+
+  <div class="content">
+    <div class="section-title">View My Grades</div>
+    <hr class="divider">
+
+    <!-- Term Selection -->
+    <div class="term-select-view" id="termSelectView">
+      <div class="term-select-box">
+        <div class="select-prompt">Select a term then select Continue.</div>
+        <div class="term-table-wrap">
+          <table class="term-table">
+            <thead>
+              <tr><th></th><th>Term</th><th>Career</th><th>Institution</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="radio" name="term" value="winter" id="r_winter"></td>
+                <td><label for="r_winter">2026 Winter</label></td>
+                <td>Undergraduate</td>
+                <td>McMaster University</td>
+              </tr>
+              <tr>
+                <td><input type="radio" name="term" value="fall" id="r_fall"></td>
+                <td><label for="r_fall">2025 Fall</label></td>
+                <td>Undergraduate</td>
+                <td>McMaster University</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="continue-btn" onclick="handleContinue()">Continue</button>
+      </div>
+      <div style="margin-top:20px;">
+        <a class="go-to-top">&#x2191; Go to top</a>
+      </div>
+    </div>
+
+    <!-- Fall 2025 Grades -->
+    <div class="grades-view" id="fallGrades">
+      <div class="term-header">
+        <div class="term-label">2025 Fall | Undergraduate | McMaster University</div>
+        <button class="change-term-btn" onclick="showTermSelect()">Change Term</button>
+      </div>
+      <div class="grades-section">
+        <div class="grades-section-header">
+          <span>&#9660;</span>
+          <span>Class Grades - 2025 Fall</span>
+        </div>
+        <div class="grades-inner">
+          <div class="official-grades-tab">Official Grades &#x25A6;</div>
+          <div class="grades-table-wrap">
+            <table class="grades-table">
+              <thead>
+                <tr><th>Class</th><th>Description</th><th>Units</th><th>Grading</th><th>Grade</th><th>Grade Points</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>COMPSCI 1JC3</td><td>Intro To Comput Thinking</td><td>3.00</td><td>Graded</td><td><strong>A</strong></td><td>33.000</td></tr>
+                <tr><td>COMPSCI 1MD3</td><td>Introduction To Programming</td><td>3.00</td><td>Graded</td><td><strong>A+</strong></td><td>36.000</td></tr>
+                <tr><td>ENGINEER 1EE0</td><td>Career Planning &amp; Employment</td><td></td><td>Complete\Not Complete</td><td><strong>COM</strong></td><td></td></tr>
+                <tr><td>MATH 1B03</td><td>Linear Algebra 1</td><td>3.00</td><td>Graded</td><td><strong>A+</strong></td><td>36.000</td></tr>
+                <tr><td>MATH 1ZA3</td><td>Engineering Mathematics I</td><td>3.00</td><td>Graded</td><td><strong>A+</strong></td><td>36.000</td></tr>
+                <tr><td>SUSTAIN 2S03</td><td>Eval. Prob. &amp; Sustain. Solns</td><td>3.00</td><td>Graded</td><td><strong>A+</strong></td><td>36.000</td></tr>
+                <tr><td>WHMIS 1A00</td><td>Intro To Health And Safety</td><td></td><td>Complete\Not Complete</td><td><strong>COM</strong></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="gpa-line"><strong>Overall GPA: 3.8/4.0</strong></div>
+      <div style="margin-top:20px;"><a class="go-to-top">&#x2191; Go to top</a></div>
+    </div>
+
+    <!-- Winter 2026 Grades -->
+    <div class="grades-view" id="winterGrades">
+      <div class="term-header">
+        <div class="term-label">2026 Winter | Undergraduate | McMaster University</div>
+        <button class="change-term-btn" onclick="showTermSelect()">Change Term</button>
+      </div>
+      <div class="grades-section">
+        <div class="grades-section-header">
+          <span>&#9660;</span>
+          <span>Class Grades - 2026 Winter</span>
+        </div>
+        <div class="grades-inner">
+          <div class="official-grades-tab">Official Grades &#x25A6;</div>
+          <div class="grades-table-wrap">
+            <table class="grades-table">
+              <thead>
+                <tr><th>Class</th><th>Description</th><th>Units</th><th>Grading</th><th>Grade</th><th>Grade Points</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>COMPSCI 1DM3</td><td>Discrete Math for Comp Sci</td><td>3.00</td><td>Graded</td><td><strong>B</strong></td><td>24.000</td></tr>
+                <tr><td>COMPSCI 1XC3</td><td>Development Basics</td><td>3.00</td><td>Graded</td><td><strong>A+</strong></td><td>36.000</td></tr>
+                <tr><td>COMPSCI 1XD3</td><td>Intro to Sfwr Using Web Prog</td><td>3.00</td><td>Graded</td><td><strong>A+</strong></td><td>36.000</td></tr>
+                <tr><td>ENGINEER 1EE0</td><td>Career Planning &amp; Employment</td><td></td><td>Complete\Not Complete</td><td><strong>COM</strong></td><td></td></tr>
+                <tr><td>MATH 1ZB3</td><td>Engineering Mathematics II-A</td><td>3.00</td><td>Graded</td><td><strong>A-</strong></td><td>30.000</td></tr>
+                <tr><td>SUSTAIN 1S03</td><td>Intro To Sustainability</td><td>3.00</td><td>Graded</td><td><strong>A+</strong></td><td>36.000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="printer-link"><a>Printer Friendly Page</a></div>
+      <div class="gpa-line"><strong>Overall GPA: 3.8/4.0</strong></div>
+      <div style="margin-top:20px;"><a class="go-to-top">&#x2191; Go to top</a></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function handleLogin() {
+    const user = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value;
+    const err = document.getElementById('loginError');
+    if (user === 'rajnikhs' && pass === 'Humanity1!') {
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+    } else {
+      err.style.display = 'block';
+    }
+  }
+
+  document.getElementById('password').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') handleLogin();
+  });
+  document.getElementById('username').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') handleLogin();
+  });
+
+  function handleContinue() {
+    const selected = document.querySelector('input[name="term"]:checked');
+    if (!selected) { alert('Please select a term.'); return; }
+    document.getElementById('termSelectView').classList.add('hidden');
+    if (selected.value === 'fall') {
+      document.getElementById('fallGrades').classList.add('active');
+    } else {
+      document.getElementById('winterGrades').classList.add('active');
+    }
+  }
+
+  function showTermSelect() {
+    document.getElementById('termSelectView').classList.remove('hidden');
+    document.getElementById('fallGrades').classList.remove('active');
+    document.getElementById('winterGrades').classList.remove('active');
+    document.querySelectorAll('input[name="term"]').forEach(r => r.checked = false);
+  }
+</script>
+
+</body>
+</html>
